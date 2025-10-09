@@ -1,38 +1,4 @@
-// export default function Console() {
-//     const logs = [
-//         { type: "prompt", text: "⬢ npx hardhat compile" },
-//         { type: "success", text: "✓ Compiled 2 Solidity files successfully" },
-//         { type: "prompt", text: "⬢ npx hardhat deploy --network sepolia" },
-//         { type: "success", text: "✓ Contract deployed to: 0x742d35Cc6634C0532925a3b8D..." },
-//         { type: "prompt", text: ">" },
-//     ];
 
-//     const getClass = (type) => {
-//         switch (type) {
-//             case "prompt":
-//                 return "text-blue-400 font-semibold";
-//             case "success":
-//                 return "text-green-400";
-//             case "error":
-//                 return "text-red-400";
-//             default:
-//                 return "text-gray-200";
-//         }
-//     };
-
-//     return (
-//         <div className="h-full p-3 font-mono text-sm overflow-y-auto">
-//             {logs.map((log, idx) => (
-//                 <div key={idx} className={`flex gap-2`}>
-//                     <span className={getClass(log.type)}>{log.type === "prompt" ? log.text.split(" ")[0] : ""}</span>
-//                     <span className={getClass(log.type)}>
-//                         {log.type === "prompt" ? log.text.split(" ").slice(1).join(" ") : log.text}
-//                     </span>
-//                 </div>
-//             ))}
-//         </div>
-//     );
-// }
 import React, { useState, useRef, useEffect } from "react";
 import axios from "axios";
 
