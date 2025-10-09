@@ -1,0 +1,34 @@
+/* Additional IDE styles */
+.monaco-editor {
+    font-family: "Fira Code", "Monaco", "Menlo", monospace !important;
+}
+
+/* Fix terminal sizing */
+.xterm {
+    padding: 0 !important;
+}
+
+.xterm-viewport {
+    background-color: transparent !important;
+}
+
+/* Ensure proper scrolling */
+.file-tree-container {
+    overflow-y: auto;
+    max-height: 100%;
+}
+
+/* Loading animation */
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
