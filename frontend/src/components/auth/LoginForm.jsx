@@ -18,10 +18,10 @@ export default function LoginForm() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const resposne = await axios.post(`${import.meta.env.VITE_BASE_URL}/users/login`, form)
-
-        if (resposne.status === 200) {
-            const data = resposne.data;
+        console.log("form", form)
+        const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/users/login`, form)
+        if (response.status === 200) {
+            const data = response.data;
             setUser(data.user);
             localStorage.setItem("token", data.token);
             navigate("/");
