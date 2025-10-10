@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { io } from "socket.io-client";
 import { Editor } from "./Editor";
 import { Code } from "../components/ide/CodeEditor";
@@ -71,6 +71,51 @@ export const CodingPagePostPodCreation = () => {
     const [selectedFile, setSelectedFile] = useState(undefined);
     const [showOutput, setShowOutput] = useState(false);
 
+    // Resizable panel dimensions
+    const [sidebarWidth, setSidebarWidth] = useState(300);
+    const [terminalHeight, setTerminalHeight] = useState(250);
+    const [isResizing, setIsResizing] = useState(null);
+
+    const sidebarRef = useRef(null);
+    const terminalRef = useRef(null);
+
+    // Handle mouse drag for resizing
+    useEffect(() => {
+        const handleMouseMove = (e) => {
+            if (isResizing === 'sidebar') {
+                const newWidth = Math.max(200, Math.min(500, e.clientX));
+                setSidebarWidth(newWidth);
+            } else if (isResizing === 'terminal') {
+                const rect = terminalRef.current?.getBoundingClientRect();
+                if (rect) {
+                    const newHeight = Math.max(150, Math.min(500, window.innerHeight - e.clientY));
+                    setTerminalHeight(newHeight);
+                }
+            }
+        };
+
+        const handleMouseUp = () => {
+            setIsResizing(null);
+            document.body.style.cursor = 'default';
+            document.body.style.userSelect = 'auto';
+        };
+
+        if (isResizing) {
+            document.body.style.cursor = isResizing === 'sidebar' ? 'col-resize' : 'row-resize';
+            document.body.style.userSelect = 'none';
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+        }
+
+        return () => {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+        };
+    }, [isResizing]);
+
+    const startSidebarResize = () => setIsResizing('sidebar');
+    const startTerminalResize = () => setIsResizing('terminal');
+
     useEffect(() => {
         if (socket) {
             socket.on("loaded", ({ rootContent }) => {
@@ -123,8 +168,17 @@ export const CodingPagePostPodCreation = () => {
             />
             <IDEHeader />
             <div className="flex flex-1 h-[calc(100vh-60px)]">
-                {/* File Explorer Sidebar */}
-                <aside className="w-64 bg-white/5 backdrop-blur-xl border-r border-gray-700 flex flex-col">
+                {/* File Explorer Sidebar - Resizable */}
+                <aside
+                    ref={sidebarRef}
+                    className="bg-white/5 backdrop-blur-xl border-r border-gray-700 flex flex-col relative"
+                    style={{
+                        width: `${sidebarWidth}px`,
+                        minWidth: '200px',
+                        maxWidth: '500px',
+                        flexShrink: 0
+                    }}
+                >
                     <div className="p-3 border-b border-gray-700">
                         <h3 className="text-sm font-semibold text-gray-300">Files</h3>
                     </div>
@@ -135,11 +189,22 @@ export const CodingPagePostPodCreation = () => {
                             files={fileStructure}
                         />
                     </div>
+                    {/* Resize handle */}
+                    <div
+                        className="absolute top-0 right-0 w-2 h-full cursor-col-resize bg-transparent hover:bg-blue-500/50 transition-colors z-10"
+                        onMouseDown={startSidebarResize}
+                    ></div>
                 </aside>
 
                 {/* Main Editor Area */}
-                <div className="flex flex-col flex-1">
-                    <div className="flex-1 bg-white/5 backdrop-blur-xl border-b border-gray-700 rounded-tl-xl relative">
+                <div className="flex flex-col flex-1 min-w-0">
+                    <div
+                        className="bg-white/5 backdrop-blur-xl border-b border-gray-700 rounded-tl-xl relative flex-1"
+                        style={{
+                            height: `calc(100% - ${terminalHeight}px)`,
+                            minHeight: '300px'
+                        }}
+                    >
                         <button
                             onClick={() => setShowOutput(!showOutput)}
                             className="absolute top-2 right-4 z-20 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1 rounded"
@@ -169,8 +234,22 @@ export const CodingPagePostPodCreation = () => {
                         </div>
                     </div>
 
-                    {/* Terminal & Output Area */}
-                    <div className="h-60 bg-black/30 backdrop-blur-md border-t border-gray-700 overflow-y-auto flex flex-col">
+                    {/* Terminal & Output Area - Resizable */}
+                    <div
+                        ref={terminalRef}
+                        className="bg-black/30 backdrop-blur-md border-t border-gray-700 overflow-y-auto flex flex-col relative"
+                        style={{
+                            height: `${terminalHeight}px`,
+                            minHeight: '150px',
+                            maxHeight: '500px',
+                            flexShrink: 0
+                        }}
+                    >
+                        {/* Resize handle */}
+                        <div
+                            className="absolute top-0 left-0 right-0 h-2 cursor-row-resize bg-transparent hover:bg-blue-500/50 transition-colors z-10"
+                            onMouseDown={startTerminalResize}
+                        ></div>
                         {showOutput && (
                             <div className="h-1/2 border-b border-gray-700">
                                 <Output />
