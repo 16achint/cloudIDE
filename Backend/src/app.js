@@ -24,7 +24,9 @@ app.get("/", (req, res) => {
 
 import projectRoutes from "./routes/project.route.js";
 import userRouter from "./routes/user.route.js";
+import demoRouter from "./routes/demo.route.js";
 
+app.use("/api/demo", demoRouter);
 app.use("/api/users", userRouter);
 app.use("/api/projects", projectRoutes);
 
