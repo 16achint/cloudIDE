@@ -1,9 +1,23 @@
 import Header from "../components/common/Header";
 import Footer from "../components/common/Footer";
 import Button from "../components/common/Button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 
 export default function Home() {
+    const navigate = useNavigate()
+    const handleDemo = async () => {
+        try {
+            const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/demo/start`, {
+                replId: "live-demo"
+            })
+            if (response.status === 200) {
+                navigate(`/ide?replId=live-demo`);
+            }
+        } catch (error) {
+            console.error("Error creating project:", error);
+        }
+    }
     return (
         <div className="relative min-h-screen font-mono bg-gradient-to-br from-[#0a0a0f] via-[#1a0a2e] via-70% to-[#0f3460] text-gray-200 overflow-x-hidden">
             {/* Background animation */}
@@ -31,11 +45,11 @@ export default function Home() {
                 </p>
 
                 <div className="flex gap-6 mt-8 flex-wrap justify-center">
-                    <Link to="/ide">
-                        <Button variant="primary" className="px-6 py-3 text-lg">Start Building Free</Button>
+                    <Link onClick={handleDemo}>
+                        <Button variant="primary" className="px-6 py-3 text-lg">Live Demo</Button>
                     </Link>
                     <Link to="/dashboard">
-                        <Button variant="secondary" className="px-6 py-3 text-lg">Live Demo</Button>
+                        <Button variant="secondary" className="px-6 py-3 text-lg">Start Building</Button>
                     </Link>
                 </div>
 
@@ -90,7 +104,9 @@ contract HelloWeb3 {
                 <p className="mt-2 text-gray-400 max-w-xl mx-auto">
                     Join thousands of developers building the decentralized future. Start your Web3 journey today.
                 </p>
-                <Button variant="primary" className="mt-6 px-8 py-3 text-lg">Start Building Now</Button>
+                <Link to="/dashboard">
+                    <Button variant="primary" className="mt-6 px-8 py-3 text-lg">Start Building Now</Button>
+                </Link>
             </section>
 
             <Footer />
